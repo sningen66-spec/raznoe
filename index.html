@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Итоговая онлайн-работа за четверть · 9 класс (20 вопросов, 10 баллов)</title>
+<script>
+const GOOGLE_DRIVE_URL = "https://script.google.com/macros/s/AKfycbwDNyoOCfHNx_e2tosAx5h9jpGUZoClHgZsJ7JGmN7KOIlRhDgrAKxWUJOfnzu301zdZQ/exec";
+const CLASS_LIST = ["9А", "9Б", "9В"];
+const EXAM_MINUTES = 30;
+const MAX_VIOLATIONS = 2;
+</script>
+<style>
+  :root{
+    --bg:#f2f6fc; --card:#ffffff; --head:#dbe8fa; --line:#c7d6ee; --accent:#2b67c9; --accent2:#e9f1ff;
+    --ok:#22924d; --okbg:#e3f6ea; --bad:#b45f00; --badbg:#fff1df; --text:#1f2a3d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.4;user-select:none}
+  header{background:var(--head);border-bottom:2px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:10}
+  .hrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+  h1{margin:0;font-size:23px;color:#1d4f9e}
+  .badge{background:#fff;border:2px solid #9db6e0;border-radius:10px;padding:4px 12px;font-weight:bold;color:#1d4f9e;font-size:18px}
+  .badge.warn{background:#fff1df;border-color:#e58a1f;color:#b45f00}
+  .badge.danger{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+  .spacer{flex:1}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:16px;box-shadow:0 2px 10px rgba(29,79,158,.05)}
+  .card h2{margin:0 0 10px;color:#1d4f9e;font-size:24px;border-bottom:1px solid #e2ebf8;padding-bottom:6px}
+  label{display:block;margin:10px 0 4px;font-weight:bold}
+  input[type="text"],select{font-family:inherit;font-size:20px;padding:7px 10px;border:2px solid #9db6e0;border-radius:10px;background:#fff;color:var(--text);width:100%;max-width:380px}
+  button{font-family:inherit;font-size:19px;padding:8px 16px;border-radius:10px;border:2px solid #9db6e0;background:#fff;color:#1d4f9e;cursor:pointer}
+  button:hover{background:var(--accent2)}
+  button.main{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
+  button.main:hover{background:#2155aa}
+  .hidden{display:none!important}
+  .rule{background:#fff8eb;border-left:6px solid #dc2626;padding:12px 16px;border-radius:8px;margin:12px 0;font-size:19px}
+  .q-item{padding:12px 0;border-bottom:1px solid #e7eef9}
+  .q-item:last-child{border-bottom:none}
+  .q-title{font-weight:bold;margin-bottom:8px}
+  .opt{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;cursor:pointer;margin:4px 0;border:1px solid transparent}
+  .opt:hover{background:#f3f7fe;border-color:#c7d6ee}
+  .opt input{transform:scale(1.2);cursor:pointer}
+  .status{margin-top:12px;padding:10px 14px;border-radius:10px;font-weight:bold}
+  .status.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+  .status.bad{background:var(--badbg);color:var(--bad);border:1px solid #d96b1f}
+  .status.danger{background:#fee2e2;color:#991b1b;border:1px solid #dc2626}
+  .status.wait{background:#eef4ff;color:#1d4f9e;border:1px solid #9db6e0}
+  .overlay-warn{position:fixed;inset:0;background:rgba(15,23,42,.92);color:#fff;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+  .overlay-box{background:#fff;color:#1f2a3d;border-radius:16px;padding:24px 28px;max-width:520px;border:3px solid #dc2626}
+  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+  .kpi div{background:#eef4ff;border:1.5px solid #9db6e0;border-radius:12px;padding:10px 16px;min-width:190px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <h1>Итоговая работа за четверть · 9 класс (20 вопросов)</h1>
+    <div class="spacer"></div>
+    <span class="badge hidden" id="bStudent"></span>
+    <span class="badge hidden" id="bTimer">⏱ 30:00</span>
+    <span class="badge warn hidden" id="bGuard">Нарушений: 0 / 2</span>
+  </div>
+</header>
+
+<main>
+  <section id="secLogin" class="card">
+    <h2>Регистрация перед началом работы</h2>
+    <p>Работа предназначена для улучшения итоговой оценки за четверть (учитывается по принципу «не хуже текущего»). В тесте <b>20 вопросов</b> по основам логики, ГОСТ 2.743-91, таблицам истинности и схемам. Итоговая оценка переводится в <b>10-балльную шкалу</b>.</p>
+    <div class="rule">
+      <b>Контроль самостоятельности:</b><br>
+      1. После нажатия <b>«Начать работу»</b> откроется полноэкранный режим (не нажимайте <code>Esc</code> и <code>F11</code>).<br>
+      2. Запрещены переключение вкладок, сворачивание окна и копирование текста.<br>
+      3. <b>1-е нарушение</b> — предупреждение; <b>2-е нарушение</b> — автоматическое завершение и отправка результата на Google Диск.
+    </div>
+    <label for="inSurname">Фамилия</label>
+    <input type="text" id="inSurname" placeholder="Например: Иванов" autocomplete="off">
+    <label for="inName">Имя</label>
+    <input type="text" id="inName" placeholder="Например: Иван" autocomplete="off">
+    <label for="inClass">Класс</label>
+    <select id="inClass"></select>
+    <div id="loginErr" class="status bad hidden"></div>
+    <div style="margin-top:16px">
+      <button class="main" id="btnStart">Начать работу</button>
+    </div>
+  </section>
+
+  <form id="secExam" class="hidden" onsubmit="return false;">
+    <div class="card">
+      <h2>Вопросы 1–20 (перевод в 10-балльную шкалу)</h2>
+      <div id="qList"></div>
+      <div id="examErr" class="status bad hidden"></div>
+      <div style="margin-top:16px;text-align:center">
+        <button class="main" id="btnSubmit" style="font-size:21px;padding:10px 28px">Завершить и отправить результат</button>
+      </div>
+    </div>
+  </form>
+
+  <section id="secResult" class="card hidden"></section>
+</main>
+
+<div id="warnModal" class="overlay-warn hidden">
+  <div class="overlay-box">
+    <h2 style="color:#b45f00;margin-top:0">⚠ Предупреждение: нарушение 1 из 2</h2>
+    <p id="warnText"></p>
+    <p style="font-weight:bold;color:#991b1b">При втором нарушении работа будет закрыта и отправлена автоматически.</p>
+    <button class="main" id="btnCloseWarn">Вернуться в полноэкранный режим</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const QUESTIONS_20 = [
+  { q: "Какой символ по ГОСТ 2.743-91 обозначает конъюнкцию (логическое «И»)?", opts: ["&", "1", "=1", "¬"], ans: 0 },
+  { q: "Какой символ по ГОСТ 2.743-91 обозначает дизъюнкцию (логическое «ИЛИ»)?", opts: ["1", "&", "=1", "¬"], ans: 0 },
+  { q: "Какой символ по ГОСТ 2.743-91 обозначает исключающее «ИЛИ» (XOR)?", opts: ["=1", "&", "1", "¬"], ans: 0 },
+  { q: "Что означает кружок на выходе элемента по ГОСТ 2.743-91?", opts: ["Инверсию (НЕ)", "Два входа", "Операцию XOR", "Сброс сигнала"], ans: 0 },
+  { q: "Чему равен выход элемента «И» (&) при A = 1 и B = 0?", opts: ["0", "1", "Зависит от C", "Ошибке"], ans: 0 },
+  { q: "Чему равен выход элемента «ИЛИ» (1) при A = 0 и B = 0?", opts: ["0", "1", "Зависит от C", "Ошибке"], ans: 0 },
+  { q: "Чему равен выход элемента «XOR» (=1) при A = 1 и B = 1?", opts: ["0", "1", "Зависит от C", "Ошибке"], ans: 0 },
+  { q: "Сколько строк (без заголовка) в таблице истинности для двух переменных A и B?", opts: ["4", "2", "6", "8"], ans: 0 },
+  { q: "Чему равно значение выражения (A ∨ B) ∧ ¬B при A = 1 и B = 1?", opts: ["0", "1", "Не определено", "Зависит от A"], ans: 0 },
+  { q: "В схеме: Элемент 1 («И») на входах A, B → X; Элемент 2 («НЕ») на входе C → Y; Элемент 3 («ИЛИ») на X, Y → F. Чему равно F при A = 0, B = 1, C = 0?", opts: ["1", "0", "A", "B"], ans: 0 },
+  { q: "В каком случае логическое «И» (конъюнкция) истинно (равно 1)?", opts: ["Когда оба входа равны 1", "Когда хотя бы один вход равен 1", "Когда входы различны", "Всегда"], ans: 0 },
+  { q: "В каком случае логическое «ИЛИ» (дизъюнкция) ложно (равно 0)?", opts: ["Когда оба входа равны 0", "Когда оба входа равны 1", "Когда входы различны", "Никогда"], ans: 0 },
+  { q: "Чему равен выход элемента «XOR» (=1) при A = 1 и B = 0?", opts: ["1", "0", "Зависит от C", "Не определено"], ans: 0 },
+  { q: "Чему равно ¬(1 ∧ 0)?", opts: ["1", "0", "2", "Зависит от B"], ans: 0 },
+  { q: "Чему равно (A ∧ B) ∨ ¬A при A = 1 и B = 0?", opts: ["0", "1", "Зависит от C", "Ошибке"], ans: 0 },
+  { q: "Сколько наборов входных сигналов имеет функция от 3 переменных (A, B, C)?", opts: ["8", "4", "6", "16"], ans: 0 },
+  { q: "Какое выражение соответствует схеме: (A ∨ B) на входе «И» вместе с ¬C?", opts: ["(A ∨ B) ∧ ¬C", "(A ∧ B) ∨ ¬C", "¬(A ∨ B) ∨ C", "(A ⊕ B) ∨ C"], ans: 0 },
+  { q: "Чему равно ¬(0 ∨ 0) ∧ 1?", opts: ["1", "0", "2", "Не определено"], ans: 0 },
+  { q: "Какой элемент имеет один информационный вход?", opts: ["Инвертор (НЕ)", "Конъюнктор (И)", "Дизъюнктор (ИЛИ)", "Сумматор по модулю 2 (XOR)"], ans: 0 },
+  { q: "Чему равно (1 ⊕ 0) ∧ ¬1?", opts: ["0", "1", "Зависит от A", "Ошибке"], ans: 0 }
+];
+
+function hashStr(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return function() {
+    s = (s + 0x6D2B79F5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleWithRng(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function studentKey(fio, cls) {
+  return (cls + "|" + fio).toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+}
+function driveFileName(fio, cls) {
+  return "quarter9_" + studentKey(fio, cls).replace(/\|/g, "_").replace(/[^a-zа-яё0-9_-]+/gi, "_") + ".json";
+}
+
+let STATE = {
+  student: null,
+  questions: [],
+  answers: [],
+  violations: 0,
+  violationLog: [],
+  lastViolationTs: 0,
+  fullscreenArmed: false,
+  startTime: 0,
+  secondsLeft: EXAM_MINUTES * 60,
+  timerId: null,
+  submitted: false
+};
+
+function buildQuestions(fio, cls) {
+  const rng = makeRng(hashStr("Q9_20Q|" + studentKey(fio, cls)));
+  const qOrder = shuffleWithRng(QUESTIONS_20, rng);
+  return qOrder.map((item, qi) => {
+    const indexed = item.opts.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+    const opts = shuffleWithRng(indexed, rng);
+    return { num: qi + 1, q: item.q, opts };
+  });
+}
+
+function renderQuestions() {
+  STATE.answers = new Array(STATE.questions.length).fill(null);
+  $("qList").innerHTML = STATE.questions.map((item, qi) => `
+    <div class="q-item">
+      <div class="q-title">${item.num}. ${item.q}</div>
+      ${item.opts.map((o, oi) => `
+        <label class="opt">
+          <input type="radio" name="q${qi}" value="${oi}" onchange="STATE.answers[${qi}]=${oi}">
+          <span>${o.text}</span>
+        </label>
+      `).join("")}
+    </div>
+  `).join("");
+}
+
+async function enterFullScreen() {
+  const el = document.documentElement;
+  try {
+    if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen();
+  } catch (e) {}
+  setTimeout(() => { if (document.fullscreenElement) STATE.fullscreenArmed = true; }, 400);
+}
+function exitFullScreenSafe() {
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+}
+
+function registerViolation(reason) {
+  if (!STATE.student || STATE.submitted) return;
+  const now = Date.now();
+  if (now - STATE.lastViolationTs < 900) return;
+  STATE.lastViolationTs = now;
+  STATE.violations++;
+  const tm = new Date().toLocaleTimeString("ru-RU");
+  STATE.violationLog.push(`${tm} (${reason})`);
+  $("bGuard").textContent = `Нарушений: ${STATE.violations} / ${MAX_VIOLATIONS}`;
+  $("bGuard").classList.add("danger");
+  if (STATE.violations >= MAX_VIOLATIONS) {
+    $("warnModal").classList.add("hidden");
+    submitExam(true, `Автозавершение: ${STATE.violations} нарушения (${reason})`);
+    return;
+  }
+  $("warnText").textContent = `Зафиксировано нарушение (${reason}) в ${tm}.`;
+  $("warnModal").classList.remove("hidden");
+}
+
+document.addEventListener("visibilitychange", () => { if (document.hidden) registerViolation("переключение вкладки"); });
+window.addEventListener("blur", () => registerViolation("потеря фокуса окна"));
+document.addEventListener("fullscreenchange", () => {
+  if (STATE.student && !STATE.submitted && STATE.fullscreenArmed && !document.fullscreenElement) {
+    registerViolation("выход из полноэкранного режима");
+  }
+});
+document.addEventListener("contextmenu", e => { if (STATE.student && !STATE.submitted) e.preventDefault(); });
+document.addEventListener("copy", e => { if (STATE.student && !STATE.submitted) e.preventDefault(); });
+$("btnCloseWarn").onclick = async () => { $("warnModal").classList.add("hidden"); await enterFullScreen(); };
+
+function startTimer() {
+  STATE.startTime = Date.now();
+  STATE.timerId = setInterval(() => {
+    if (STATE.submitted) return;
+    STATE.secondsLeft--;
+    const m = Math.max(0, Math.floor(STATE.secondsLeft / 60));
+    const s = Math.max(0, STATE.secondsLeft % 60);
+    $("bTimer").textContent = `⏱ ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    if (STATE.secondsLeft <= 180) $("bTimer").classList.add("warn");
+    if (STATE.secondsLeft <= 0) { clearInterval(STATE.timerId); submitExam(true, "Время вышло"); }
+  }, 1000);
+}
+
+async function sendToDrive(payload) {
+  if (!GOOGLE_DRIVE_URL || !/^https:\/\//.test(GOOGLE_DRIVE_URL)) return { ok: false };
+  const body = JSON.stringify(payload);
+  try {
+    const r = await fetch(GOOGLE_DRIVE_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    const j = await r.json();
+    return { ok: !!(j && j.ok) };
+  } catch (e) {
+    try {
+      await fetch(GOOGLE_DRIVE_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+      return { ok: true };
+    } catch (e2) { return { ok: false }; }
+  }
+}
+
+async function submitExam(forced = false, reason = "") {
+  if (STATE.submitted) return;
+  if (!forced && STATE.answers.some(v => v === null)) {
+    $("examErr").textContent = "Ответьте на все 20 вопросов перед отправкой.";
+    $("examErr").classList.remove("hidden");
+    return;
+  }
+  $("examErr").classList.add("hidden");
+  STATE.submitted = true;
+  clearInterval(STATE.timerId);
+  exitFullScreenSafe();
+
+  let correct = 0;
+  STATE.questions.forEach((item, i) => {
+    const sel = STATE.answers[i];
+    if (sel !== null && item.opts[sel] && item.opts[sel].isCorrect) correct++;
+  });
+  const totalMax = STATE.questions.length;
+  const percent = Math.round((correct / totalMax) * 100);
+  const grade10 = correct === 0 ? 0 : Math.max(1, Math.min(10, Math.round((correct / totalMax) * 10)));
+  const spentSec = Math.max(1, Math.round((Date.now() - STATE.startTime) / 1000));
+  const spentStr = `${Math.floor(spentSec / 60)} мин ${String(spentSec % 60).padStart(2,"0")} с`;
+  const sent = new Date().toLocaleString("ru-RU");
+  const { fio, cls, key } = STATE.student;
+
+  const payload = {
+    app: "quarter_recovery_9_20q",
+    key,
+    file: driveFileName(fio, cls),
+    fio,
+    cls,
+    sent,
+    closeReason: reason || "Завершено учеником",
+    spentTime: spentStr,
+    tabSwitches: STATE.violations,
+    switchLog: STATE.violationLog,
+    scores: {
+      correct,
+      total: grade10,
+      max: 10,
+      rawMax: totalMax,
+      percent,
+      grade10
+    }
+  };
+  try { localStorage.setItem("q9_20q_done|" + key, JSON.stringify(payload)); } catch (e) {}
+
+  $("secExam").classList.add("hidden");
+  $("secResult").classList.remove("hidden");
+  $("secResult").innerHTML = `
+    <h2>Итоговая работа завершена · ${fio} (${cls})</h2>
+    ${reason ? `<div class="status danger">⛔ ${reason}</div>` : ""}
+    <div class="kpi">
+      <div><b>Оценка:</b><br><span style="font-size:26px;color:#1d4f9e">${grade10} / 10</span></div>
+      <div><b>Правильно:</b><br><span style="font-size:26px;color:#1d4f9e">${correct} / ${totalMax} (${percent}%)</span></div>
+      <div><b>Нарушений:</b><br><span style="font-size:26px;color:#1d4f9e">${STATE.violations} / ${MAX_VIOLATIONS}</span></div>
+    </div>
+    <div id="driveStatus" class="status wait">Отправка результата на Google Диск…</div>
+    <div style="margin-top:14px">
+      <button type="button" id="btnRetry" class="hidden">Повторить отправку</button>
+      <button type="button" id="btnTxt">Скачать квитанцию (.txt)</button>
+    </div>
+  `;
+
+  $("btnTxt").onclick = () => {
+    const txt = [
+      "Итоговая работа за четверть · 9 класс (20 вопросов)",
+      `Ученик: ${fio}, ${cls}`,
+      `Дата: ${sent}`,
+      `Статус: ${payload.closeReason}`,
+      `Время: ${spentStr}`,
+      `Нарушений: ${STATE.violations} из ${MAX_VIOLATIONS}`,
+      `Результат: ${correct} из ${totalMax} (${percent}%), оценка: ${grade10} из 10 баллов`
+    ].join("\r\n");
+    const blob = new Blob(["\uFEFF" + txt], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Итог_9кл_${cls}_${fio.replace(/\s+/g, "_")}.txt`;
+    a.click();
+  };
+
+  const res = await sendToDrive(payload);
+  const updateBanner = r => {
+    const st = $("driveStatus"), rb = $("btnRetry");
+    if (r.ok) {
+      st.className = "status ok";
+      st.textContent = "✓ Результат отправлен на Google Диск учителя.";
+      rb.classList.add("hidden");
+    } else {
+      st.className = "status bad";
+      st.textContent = "Ошибка отправки по сети. Скачайте квитанцию (.txt) или нажмите «Повторить отправку».";
+      rb.classList.remove("hidden");
+    }
+  };
+  updateBanner(res);
+  $("btnRetry").onclick = async () => {
+    $("driveStatus").className = "status wait";
+    $("driveStatus").textContent = "Повторная отправка…";
+    updateBanner(await sendToDrive(payload));
+  };
+}
+
+CLASS_LIST.forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c; opt.textContent = c;
+  $("inClass").appendChild(opt);
+});
+$("inClass").selectedIndex = -1;
+
+$("btnStart").onclick = async () => {
+  const s = $("inSurname").value.trim(), n = $("inName").value.trim(), cls = $("inClass").value;
+  if (!s || !n || !cls) {
+    $("loginErr").textContent = "Введите фамилию, имя и выберите класс.";
+    $("loginErr").classList.remove("hidden");
+    return;
+  }
+  const fio = `${s} ${n}`, key = studentKey(fio, cls);
+  let prev = null;
+  try { prev = JSON.parse(localStorage.getItem("q9_20q_done|" + key) || "null"); } catch (e) {}
+  if (prev) {
+    $("loginErr").innerHTML = `Ученик <b>${fio} (${cls})</b> уже завершил эту работу (${prev.sent}, оценка: <b>${prev.scores.grade10} из 10</b>).`;
+    $("loginErr").classList.remove("hidden");
+    return;
+  }
+  await enterFullScreen();
+  STATE.student = { fio, cls, key };
+  STATE.questions = buildQuestions(fio, cls);
+  renderQuestions();
+  $("bStudent").textContent = `${fio} (${cls})`;
+  $("bStudent").classList.remove("hidden");
+  $("bTimer").classList.remove("hidden");
+  $("bGuard").classList.remove("hidden");
+  $("secLogin").classList.add("hidden");
+  $("secExam").classList.remove("hidden");
+  startTimer();
+};
+
+$("btnSubmit").onclick = () => submitExam(false);
+</script>
+</body>
+</html>
